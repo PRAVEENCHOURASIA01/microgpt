@@ -9,6 +9,8 @@ microgpt/
   train.py        data, batches, training loop, evaluation, saving the best checkpoint
   sample.py       load a trained checkpoint and write text
   test_model.py   two tests: the model cannot see the future, and the starting loss is right
+  demo.ipynb      interactive Jupyter walkthrough with dataset switcher and loss/mask plots
+  names.txt       alternative dataset (32,000+ names) alongside Tiny Shakespeare
   requirements.txt
 ```
 
