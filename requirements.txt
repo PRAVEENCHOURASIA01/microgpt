@@ -1,3 +1,2 @@
 torch
-python3
-dataset of your choice
+matplotlib

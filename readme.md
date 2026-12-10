@@ -60,10 +60,23 @@ Add your own results here after you train (copy them from your terminal):
 
 | Item | Value |
 |---|---|
-| Device | |
-| Training time | |
-| Final validation loss | |
-| Best validation loss | |
+| Device | cpu |
+| Training time (500 steps) | 151s |
+| Final validation loss | 1.9327 |
+| Best validation loss | 1.9327 |
+
+### Sample output (`python3 sample.py --prompt "ROMEO:" --tokens 300 --temperature 0.7`)
+
+```text
+ROMEO:
+The why as say, so that speay to for do the day light in the have
+The fartion with to me fir murthe sher time the with
+To his the so fair him maked? I sming the heave
+To in and and the grife that the do know the the proe
+```
+
+### Credits
+- `names.txt` is sourced from Andrej Karpathy's [makemore](https://github.com/karpathy/makemore) repository.
 
 ## Limits
 
