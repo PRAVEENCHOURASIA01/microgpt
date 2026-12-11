@@ -1,0 +1,30 @@
+{
+  "characters": 1115394,
+  "command": "microgpt train --name shakespeare-char",
+  "data": "input.txt",
+  "model": {
+    "block_size": 128,
+    "dropout": 0.1,
+    "n_embd": 256,
+    "n_head": 4,
+    "n_layer": 4,
+    "vocab_size": 65
+  },
+  "parameters": 3208960,
+  "tokenizer": "char",
+  "tokens": 1115394,
+  "train_tokens": 1003854,
+  "training": {
+    "batch_size": 32,
+    "eval_batches": 50,
+    "eval_every": 250,
+    "grad_clip": 1.0,
+    "lr": 0.001,
+    "min_lr_fraction": 0.1,
+    "seed": 1337,
+    "steps": 3000,
+    "warmup": 100,
+    "weight_decay": 0.01
+  },
+  "val_tokens": 111540
+}

@@ -1,0 +1,9 @@
+{
+  "best_step": 3000,
+  "best_val_loss": 1.5188321375846863,
+  "final_train_loss": 1.260211832523346,
+  "final_val_loss": 1.5188321375846863,
+  "seconds": 165.13931237504585,
+  "tokens_per_second": 74409.90169616835,
+  "uniform_guess_loss": 4.174387269895637
+}

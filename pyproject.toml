@@ -1,0 +1,56 @@
+[project]
+name = "microgpt"
+version = "0.2.0"
+description = "A tiny GPT written to be read, and a lab for measuring what small models can and cannot do."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Praveen Chourasia" }]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.4",
+    "torch>=2.15",
+]
+
+[project.optional-dependencies]
+notebook = ["matplotlib>=3.10", "jupyter>=1.1"]
+
+[project.scripts]
+microgpt = "microgpt.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["docs", "demo.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PTH", "C4", "RET", "PT"]
+ignore = ["S101", "RET504", "SIM300"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

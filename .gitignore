@@ -1,6 +1,12 @@
 __pycache__/
 *.pyc
 .DS_Store
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
 input.txt
 *.pt
-.ipynb_checkpoints/
+runs/*/checkpoint.pt
+data/
