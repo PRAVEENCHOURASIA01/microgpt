@@ -1,0 +1,14 @@
+{
+  "best_step": 1900,
+  "best_val_loss": 3.4049859142303465,
+  "bigram_bits_per_byte": 2.5362872254960678,
+  "bigram_k": 100.0,
+  "final_train_loss": 1.5766575241088867,
+  "final_val_loss": 3.4191579246520996,
+  "seconds": 429.40656058397144,
+  "tokens_per_second": 47693.72869419653,
+  "uniform_guess_loss": 6.643789733147672,
+  "unigram_bits_per_byte": 3.703809034308324,
+  "val_bits_per_byte": 2.161713335947447,
+  "val_loss_full": 3.3637174828921963
+}

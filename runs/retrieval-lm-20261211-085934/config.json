@@ -1,0 +1,50 @@
+{
+  "checkpoints": [
+    "runs/corpus-plain-20261211-084436",
+    "runs/corpus-retrieval-20261211-085152"
+  ],
+  "chunking_signature": "recursive-256",
+  "command": "microgpt lab-retrieval --ckpt runs/corpus-plain-20261211-084436 runs/corpus-retrieval-20261211-085152",
+  "context_chars": 600,
+  "copy_threshold": 40,
+  "datastore_chunks": 805,
+  "seed": 13,
+  "split": {
+    "test_bytes": 107892,
+    "test_documents": [
+      "devops-mcp/ARCHITECTURE.md",
+      "pdf/pep-0572.pdf",
+      "peps/pep-0526.html",
+      "peps/pep-0723.html"
+    ],
+    "train_bytes": 485677,
+    "train_documents": [
+      "adversarial/maintenance-notice.md",
+      "devops-mcp/CONTRIBUTING.md",
+      "devops-mcp/DASHBOARD.md",
+      "devops-mcp/DEMO_GUIDE.md",
+      "devops-mcp/DESIGN_DECISIONS.md",
+      "devops-mcp/ENGINEERING_REPORT.md",
+      "devops-mcp/MCP_PROTOCOL.md",
+      "devops-mcp/README.md",
+      "devops-mcp/SECURITY.md",
+      "devops-mcp/TOOL_REFERENCE.md",
+      "devops-mcp/TROUBLESHOOTING.md",
+      "peps/pep-0001.html",
+      "peps/pep-0008.html",
+      "peps/pep-0020.html",
+      "peps/pep-0257.html",
+      "peps/pep-0484.html",
+      "peps/pep-0544.html",
+      "peps/pep-0585.html",
+      "peps/pep-0604.html",
+      "peps/pep-0621.html",
+      "peps/pep-0636.html",
+      "peps/pep-0668.html",
+      "peps/pep-3333.html"
+    ],
+    "val_bytes": 54085,
+    "val_fraction": 0.1
+  },
+  "target_chars": 400
+}

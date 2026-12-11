@@ -1,0 +1,34 @@
+{
+  "bytes": 1115394,
+  "characters": 1115394,
+  "command": "microgpt train --seed 7 --name p2-char-seed7",
+  "data": "input.txt",
+  "model": {
+    "block_size": 128,
+    "dropout": 0.1,
+    "n_embd": 256,
+    "n_head": 4,
+    "n_layer": 4,
+    "vocab_size": 65
+  },
+  "parameters": 3208960,
+  "tokenizer": "char",
+  "tokenizer_seconds": 0.0043630420113913715,
+  "tokenizer_vocab": 65,
+  "tokens": 1115394,
+  "train_tokens": 1003854,
+  "training": {
+    "batch_size": 32,
+    "eval_batches": 50,
+    "eval_every": 250,
+    "grad_clip": 1.0,
+    "lr": 0.001,
+    "min_lr_fraction": 0.1,
+    "seed": 7,
+    "steps": 3000,
+    "warmup": 100,
+    "weight_decay": 0.01
+  },
+  "val_bytes": 111540,
+  "val_tokens": 111540
+}

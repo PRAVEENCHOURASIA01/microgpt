@@ -1,0 +1,87 @@
+{
+  "seed": 13,
+  "cache_dir": "/Users/praveenchourasia/Projects/rag-lens/.cache",
+  "corpus": {
+    "root": "/Users/praveenchourasia/Projects/rag-lens/corpus",
+    "include_suffixes": [
+      ".md",
+      ".txt",
+      ".html",
+      ".htm",
+      ".pdf"
+    ],
+    "exclude_names": [
+      "SOURCES.md"
+    ]
+  },
+  "chunking": {
+    "strategy": "recursive",
+    "tokenizer": "regex",
+    "chunk_size_tokens": 256,
+    "overlap_tokens": 32,
+    "semantic_breakpoint_percentile": 90.0
+  },
+  "embedding": {
+    "model_name": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "device": "cpu",
+    "batch_size": 32,
+    "normalize": true,
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "include_heading_path": false,
+    "allow_download": false
+  },
+  "retrieval": {
+    "retriever": "hybrid",
+    "vector_backend": "numpy",
+    "candidates_per_retriever": 20,
+    "top_k": 5,
+    "rrf_k": 60,
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75,
+    "bm25_split_identifiers": true,
+    "bm25_remove_stopwords": true,
+    "bm25_stem_plurals": true,
+    "allowed_source_prefixes": [],
+    "multi_query": false,
+    "multi_query_count": 3,
+    "hyde": false
+  },
+  "rerank": {
+    "enabled": true,
+    "model_name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "device": "cpu",
+    "top_n": 20,
+    "batch_size": 16
+  },
+  "generation": {
+    "provider": "extractive",
+    "ollama_model": "gemma4:12b",
+    "ollama_url": "http://127.0.0.1:11434",
+    "context_token_budget": 1500,
+    "context_order": "rank",
+    "injection_defense": "none",
+    "overlap_drop_ratio": 0.5,
+    "temperature": 0.0,
+    "think": false,
+    "context_window": 8192,
+    "max_answer_tokens": 512,
+    "timeout_seconds": 180.0,
+    "extractive_max_sentences": 3,
+    "extractive_min_coverage": 0.5
+  },
+  "evaluation": {
+    "dataset": "/Users/praveenchourasia/Projects/rag-lens/eval/golden.toml",
+    "runs_dir": "/Users/praveenchourasia/Projects/rag-lens/runs",
+    "cutoffs": [
+      1,
+      3,
+      5
+    ],
+    "evidence_min_coverage": 0.5,
+    "support_threshold": 0.5,
+    "judge": false,
+    "judge_model": "gemma4:12b"
+  }
+}

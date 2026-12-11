@@ -1,0 +1,10 @@
+{
+  "cpu": "Apple M5",
+  "cpu_count": 10,
+  "device": "mps",
+  "git_commit": "d64df312559c3ccf136e93327ed134b6272680fc",
+  "git_dirty": true,
+  "python": "3.13.18",
+  "system": "Darwin 27.2.0 arm64",
+  "torch": "2.15.0"
+}

@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-12-11T09:04:07+00:00",
+  "command": "microgpt lab-answer --ckpt runs/corpus-plain-20261211-084436 runs/corpus-retrieval-20261211-085152",
+  "git_commit": "cec0b6d22e454ec9b3154d1dd30881433050879e",
+  "git_dirty": true,
+  "dataset": "/Users/praveenchourasia/Projects/rag-lens/eval/golden.toml",
+  "dataset_sha256": "4bb68d1d9a6fb2205d1eba18fe4921c46d07c73b9b7842b29e55547f548a03d2",
+  "retrieval_only": false,
+  "hardware": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64",
+    "processor": "Apple M5",
+    "cpu_count": 10,
+    "memory_bytes": 17179869184,
+    "python_version": "3.13.18"
+  }
+}
