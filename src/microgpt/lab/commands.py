@@ -199,6 +199,11 @@ ANSWER_METRICS = [
 ]
 
 
+def format_metric(value: object) -> str:
+    """A rate to three decimals; "n/a" when there was nothing to measure (no citations)."""
+    return f"{value:.3f}" if isinstance(value, int | float) else "n/a"
+
+
 def run_lab_answer(args: argparse.Namespace) -> Path:
     """Score microgpt as RAG Lens's answerer on the golden questions."""
     from rag_lens.chunking.tokens import RegexTokenizer
@@ -252,7 +257,7 @@ def run_lab_answer(args: argparse.Namespace) -> Path:
         "| --- |" + " ---: |" * len(ANSWER_METRICS),
     ]
     for label, answers in rows.items():
-        values = " | ".join(f"{answers.get(m, float('nan')):.3f}" for m in ANSWER_METRICS)
+        values = " | ".join(format_metric(answers.get(m)) for m in ANSWER_METRICS)
         lines.append(f"| {label} | {values} |")
     for label, pairs in examples.items():
         lines += ["", f"First {len(pairs)} answers from {label}:", ""]

@@ -61,7 +61,8 @@ def _cpu_name() -> str:
 def environment(device: torch.device) -> dict[str, Any]:
     """The machine, software versions and code version, for the run record."""
     root = Path(__file__).resolve().parents[2]
-    status = git_output(root, "status", "--porcelain")
+    # run outputs live in runs/ and must not make every later run look like modified code
+    status = git_output(root, "status", "--porcelain", "--", ".", ":(exclude)runs")
     return {
         "system": f"{platform.system()} {platform.release()} {platform.machine()}",
         "cpu": _cpu_name(),

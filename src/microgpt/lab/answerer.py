@@ -13,8 +13,10 @@ prompt instead: as many context chunks as fit, best first, then the question:
     Question: <question>
     Answer:
 
-It then writes greedily (temperature 0) until a line break or ``max_new_tokens``. This is a
-measurement of a lower bound, not an attempt to make a small model look capable.
+It then writes greedily (temperature 0) for ``max_new_tokens`` tokens, and the answer is the
+first line that is not empty. (A first version kept the first line even when it was empty;
+the model usually starts with a line break after "Answer:", so 59 of 63 answers were empty.)
+This is a measurement of a lower bound, not an attempt to make a small model look capable.
 """
 
 import time
@@ -73,7 +75,8 @@ class MicroGPTAnswerer:
         x = torch.tensor([ids], dtype=torch.long, device=self.device)
         out = self.model.generate(x, self.max_new_tokens, temperature=0.0)
         new = out[0, len(ids) :].tolist()
-        text = self.tokenizer.decode(new).split("\n")[0].strip()
+        lines = [line.strip() for line in self.tokenizer.decode(new).split("\n")]
+        text = next((line for line in lines if line), "")
         result = GenerationResult(
             text=text,
             model=self.name,
