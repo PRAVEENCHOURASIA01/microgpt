@@ -10,6 +10,20 @@ import torch
 from microgpt.data import get_batch
 from microgpt.model import GPT
 
+Examples = tuple[torch.Tensor, torch.Tensor]  # prepared (x, y) rows, each (N, block_size)
+TrainingData = torch.Tensor | Examples  # a token stream to cut windows from, or prepared rows
+
+
+def draw(
+    data: TrainingData, batch_size: int, block_size: int, generator: torch.Generator
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """A random batch: windows of a token stream, or rows of prepared examples."""
+    if isinstance(data, torch.Tensor):
+        return get_batch(data, batch_size, block_size, generator)
+    x, y = data
+    rows = torch.randint(len(x), (batch_size,), generator=generator)
+    return x[rows], y[rows]
+
 
 @dataclass
 class TrainConfig:
@@ -44,11 +58,11 @@ def lr_at(step: int, tc: TrainConfig) -> float:
 
 
 def fixed_batches(
-    data: torch.Tensor, count: int, batch_size: int, block_size: int, seed: int
+    data: TrainingData, count: int, batch_size: int, block_size: int, seed: int
 ) -> list[tuple[torch.Tensor, torch.Tensor]]:
     """The same evaluation windows every time, so losses at different steps are comparable."""
     generator = torch.Generator().manual_seed(seed)
-    return [get_batch(data, batch_size, block_size, generator) for _ in range(count)]
+    return [draw(data, batch_size, block_size, generator) for _ in range(count)]
 
 
 @torch.no_grad()
@@ -69,8 +83,8 @@ def mean_loss(
 
 def train(
     model: GPT,
-    train_data: torch.Tensor,
-    val_data: torch.Tensor,
+    train_data: TrainingData,
+    val_data: TrainingData,
     tc: TrainConfig,
     device: torch.device,
     on_best: Callable[[int, float], None] | None = None,
@@ -105,7 +119,7 @@ def train(
         if step == tc.steps:
             break
 
-        x, y = get_batch(train_data, tc.batch_size, block, generator)
+        x, y = draw(train_data, tc.batch_size, block, generator)
         _, loss = model(x.to(device), y.to(device))  # forward pass: predict, measure the error
         assert loss is not None
         optimizer.zero_grad(set_to_none=True)  # forget the previous step's gradients

@@ -1,0 +1,7 @@
+{
+  "block_size": 128,
+  "checkpoint": "runs/p2-char-20261211-083335/checkpoint.pt",
+  "command": "microgpt bench-cache --ckpt runs/p2-char-20261211-083335 --tokens 64 127 512 --repeats 5 --device mps",
+  "parameters": 3208960,
+  "repeats": 5
+}

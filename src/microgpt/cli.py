@@ -17,9 +17,27 @@ from microgpt.evaluate import NgramModel, choose_k, score_text
 from microgpt.model import GPT, Config
 from microgpt.runs import environment, new_run_dir, pick_device, write_json
 from microgpt.tokenizer import BPETokenizer, CharTokenizer, Tokenizer
-from microgpt.training import TrainConfig, train
+from microgpt.training import TrainConfig, TrainingData, train
 
 DEFAULT_DATA = Path("input.txt")
+
+
+def add_training_options(p: argparse.ArgumentParser, block_size: int) -> None:
+    p.add_argument("--block-size", type=int, default=block_size)
+    p.add_argument("--n-layer", type=int, default=4)
+    p.add_argument("--n-head", type=int, default=4)
+    p.add_argument("--n-embd", type=int, default=256)
+    p.add_argument("--dropout", type=float, default=0.1)
+    defaults = TrainConfig()
+    p.add_argument("--steps", type=int, default=defaults.steps)
+    p.add_argument("--batch-size", type=int, default=defaults.batch_size)
+    p.add_argument("--lr", type=float, default=defaults.lr)
+    p.add_argument("--warmup", type=int, default=defaults.warmup)
+    p.add_argument("--eval-every", type=int, default=defaults.eval_every)
+    p.add_argument("--eval-batches", type=int, default=defaults.eval_batches)
+    p.add_argument("--seed", type=int, default=defaults.seed)
+    p.add_argument("--device", default="auto", help="auto, cpu, mps or cuda")
+    p.add_argument("--runs-dir", type=Path, default=Path("runs"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,21 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--val-fraction", type=float, default=0.1)
     t.add_argument("--tokenizer", choices=["char", "bpe"], default="char")
     t.add_argument("--merges", type=int, default=0, help="BPE merges; 0 = plain bytes")
-    t.add_argument("--block-size", type=int, default=128)
-    t.add_argument("--n-layer", type=int, default=4)
-    t.add_argument("--n-head", type=int, default=4)
-    t.add_argument("--n-embd", type=int, default=256)
-    t.add_argument("--dropout", type=float, default=0.1)
-    defaults = TrainConfig()
-    t.add_argument("--steps", type=int, default=defaults.steps)
-    t.add_argument("--batch-size", type=int, default=defaults.batch_size)
-    t.add_argument("--lr", type=float, default=defaults.lr)
-    t.add_argument("--warmup", type=int, default=defaults.warmup)
-    t.add_argument("--eval-every", type=int, default=defaults.eval_every)
-    t.add_argument("--eval-batches", type=int, default=defaults.eval_batches)
-    t.add_argument("--seed", type=int, default=defaults.seed)
-    t.add_argument("--device", default="auto", help="auto, cpu, mps or cuda")
-    t.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    add_training_options(t, block_size=128)
     t.add_argument("--name", default=None, help="run folder prefix; defaults to the data file name")
 
     s = commands.add_parser("sample", help="Write text with a trained checkpoint.")
@@ -72,6 +76,12 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--repeats", type=int, default=5)
     b.add_argument("--device", default="auto")
     b.add_argument("--runs-dir", type=Path, default=Path("runs"))
+
+    try:
+        from microgpt.lab.commands import register
+    except ImportError:  # the lab extra (RAG Lens) is not installed
+        return parser
+    register(commands)
     return parser
 
 
@@ -95,24 +105,19 @@ def baselines(tokenizer: Tokenizer, train_ids: list[int], val_ids: list[int]) ->
     return result
 
 
-def run_train(args: argparse.Namespace) -> Path:
-    text = load_text(args.data, download_shakespeare=args.data == DEFAULT_DATA)
-    train_text, val_text = split_text(text, args.val_fraction)
-    started = time.perf_counter()
-    tokenizer = build_tokenizer(args.tokenizer, args.merges, text, train_text)
-    tokenizer_seconds = time.perf_counter() - started
-    train_ids, val_ids = tokenizer.encode(train_text), tokenizer.encode(val_text)
-    train_data = torch.tensor(train_ids, dtype=torch.long)
-    val_data = torch.tensor(val_ids, dtype=torch.long)
-    cfg = Config(
-        vocab_size=tokenizer.vocab_size,
+def model_config(args: argparse.Namespace, vocab_size: int) -> Config:
+    return Config(
+        vocab_size=vocab_size,
         block_size=args.block_size,
         n_layer=args.n_layer,
         n_head=args.n_head,
         n_embd=args.n_embd,
         dropout=args.dropout,
     )
-    tc = TrainConfig(
+
+
+def train_config(args: argparse.Namespace) -> TrainConfig:
+    return TrainConfig(
         steps=args.steps,
         batch_size=args.batch_size,
         lr=args.lr,
@@ -121,13 +126,31 @@ def run_train(args: argparse.Namespace) -> Path:
         eval_batches=args.eval_batches,
         seed=args.seed,
     )
+
+
+def fit_and_record(
+    args: argparse.Namespace,
+    name: str,
+    tokenizer: Tokenizer,
+    train_data: TrainingData,
+    val_data: TrainingData,
+    train_ids: list[int],
+    val_ids: list[int],
+    record: dict[str, object],
+) -> Path:
+    """Train, keep the best checkpoint, then score it on the whole validation text.
+
+    ``train_ids`` and ``val_ids`` are the plain token streams, used for the bits-per-byte
+    score and the n-gram baselines whatever form ``train_data`` takes.
+    """
+    cfg = model_config(args, tokenizer.vocab_size)
+    tc = train_config(args)
     device = pick_device(args.device)
     torch.manual_seed(tc.seed)
     model = GPT(cfg).to(device)
-    run_dir = new_run_dir(args.runs_dir, args.name or args.data.stem)
+    run_dir = new_run_dir(args.runs_dir, name)
     print(f"device: {device} | run folder: {run_dir}")
-    tokens = len(train_ids) + len(val_ids)
-    print(f"{len(text):,} characters, {tokens:,} tokens, vocabulary of {tokenizer.vocab_size}")
+    print(f"{len(train_ids) + len(val_ids):,} tokens, vocabulary of {tokenizer.vocab_size}")
     print(f"parameters: {model.num_params():,}")
     guess = math.log(tokenizer.vocab_size)
     print(f"loss of a model that guesses uniformly: {guess:.3f}  (= ln of vocabulary size)")
@@ -135,16 +158,12 @@ def run_train(args: argparse.Namespace) -> Path:
         run_dir / "config.json",
         {
             "command": " ".join(["microgpt", *sys.argv[1:]]),
-            "data": str(args.data),
-            "characters": len(text),
-            "bytes": len(text.encode("utf-8")),
-            "val_bytes": len(val_text.encode("utf-8")),
-            "tokens": tokens,
+            **record,
+            "tokens": len(train_ids) + len(val_ids),
             "train_tokens": len(train_ids),
             "val_tokens": len(val_ids),
             "tokenizer": tokenizer.kind,
             "tokenizer_vocab": tokenizer.vocab_size,
-            "tokenizer_seconds": tokenizer_seconds,
             "model": asdict(cfg),
             "parameters": model.num_params(),
             "training": asdict(tc),
@@ -181,6 +200,26 @@ def run_train(args: argparse.Namespace) -> Path:
     )
     print(f"saved to {checkpoint}")
     return run_dir
+
+
+def run_train(args: argparse.Namespace) -> Path:
+    text = load_text(args.data, download_shakespeare=args.data == DEFAULT_DATA)
+    train_text, val_text = split_text(text, args.val_fraction)
+    started = time.perf_counter()
+    tokenizer = build_tokenizer(args.tokenizer, args.merges, text, train_text)
+    tokenizer_seconds = time.perf_counter() - started
+    train_ids, val_ids = tokenizer.encode(train_text), tokenizer.encode(val_text)
+    record: dict[str, object] = {
+        "data": str(args.data),
+        "characters": len(text),
+        "bytes": len(text.encode("utf-8")),
+        "val_bytes": len(val_text.encode("utf-8")),
+        "tokenizer_seconds": tokenizer_seconds,
+    }
+    train_data = torch.tensor(train_ids, dtype=torch.long)
+    val_data = torch.tensor(val_ids, dtype=torch.long)
+    name = args.name or args.data.stem
+    return fit_and_record(args, name, tokenizer, train_data, val_data, train_ids, val_ids, record)
 
 
 def latest_checkpoint(runs_dir: Path) -> Path:
@@ -221,7 +260,8 @@ def run_eval(args: argparse.Namespace) -> float:
 def run_bench_cache(args: argparse.Namespace) -> list[dict[str, float]]:
     """Median seconds to generate n tokens greedily, with and without the cache."""
     device = pick_device(args.device)
-    model, _ = load_checkpoint(resolve_checkpoint(args.ckpt, args.runs_dir), device)
+    path = resolve_checkpoint(args.ckpt, args.runs_dir)
+    model, _ = load_checkpoint(path, device)
     start = torch.zeros((1, 1), dtype=torch.long, device=device)
     rows = []
     for n in args.tokens:
@@ -243,6 +283,19 @@ def run_bench_cache(args: argparse.Namespace) -> list[dict[str, float]]:
             f"{n:5d} tokens | uncached {row['uncached']:.3f}s | cached {row['cached']:.3f}s | "
             f"x{row['speedup']:.2f} | identical output: {bool(row['identical'])}"
         )
+    run_dir = new_run_dir(args.runs_dir, f"bench-cache-{device.type}")
+    write_json(
+        run_dir / "config.json",
+        {
+            "command": " ".join(["microgpt", *sys.argv[1:]]),
+            "checkpoint": str(path),
+            "block_size": model.cfg.block_size,
+            "parameters": model.num_params(),
+            "repeats": args.repeats,
+        },
+    )
+    write_json(run_dir / "environment.json", environment(device))
+    write_json(run_dir / "results.json", rows)
     return rows
 
 
@@ -256,3 +309,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         run_eval(args)
     elif args.command == "bench-cache":
         run_bench_cache(args)
+    else:
+        from microgpt.lab.commands import dispatch
+
+        dispatch(args)
